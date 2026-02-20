@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cá Ngựa Pro Tracker + Log</title>
+    <style>
+        :root {
+            --red: #ff4d4d; --blue: #4d94ff; --yellow: #ffd633; --green: #47d147;
+            --dark: #1e272e; --card-bg: #2d3436;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--dark); color: white; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { width: 100%; max-width: 900px; }
+        h1 { text-align: center; color: var(--yellow); text-transform: uppercase; margin-bottom: 30px; font-size: 2.5rem; text-shadow: 2px 2px 0px rgba(0,0,0,0.5); }
+        
+        /* Player Grid */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .player-card { border-radius: 20px; padding: 20px; text-align: center; box-shadow: 0 8px 15px rgba(0,0,0,0.4); }
+        .red { background: var(--red); } .blue { background: var(--blue); }
+        .yellow { background: var(--yellow); color: #333; } .green { background: var(--green); }
+
+        .score-display { font-size: 3.5rem; font-weight: 900; margin: 10px 0; }
+        .player-name { font-weight: bold; font-size: 1.2rem; text-transform: uppercase; }
+
+        /* Controls */
+        .controls { display: flex; flex-direction: column; gap: 8px; }
+        button { 
+            border: none; border-radius: 12px; padding: 12px; font-weight: bold; 
+            cursor: pointer; background: rgba(255,255,255,0.25); color: white; 
+            font-size: 1rem; transition: 0.1s; 
+        }
+        .yellow button { color: #333; background: rgba(0,0,0,0.1); }
+        button:active { transform: scale(0.95); background: rgba(255,255,255,0.4); }
+        
+        select { 
+            padding: 12px; border-radius: 12px; border: none; font-weight: bold;
+            background: white; color: #333; margin-top: 5px; cursor: pointer;
+        }
+
+        /* History Log */
+        .log-container { 
+            background: var(--card-bg); border-radius: 20px; padding: 20px; 
+            margin-top: 20px; border: 2px solid #444;
+        }
+        .log-header { font-weight: bold; border-bottom: 1px solid #555; padding-bottom: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+        #history { max-height: 200px; overflow-y: auto; text-align: left; list-style: none; padding: 0; margin: 0; font-family: monospace; }
+        #history li { padding: 5px 0; border-bottom: 1px solid #3d4446; font-size: 0.9rem; }
+        .log-time { color: #888; margin-right: 10px; }
+
+        .reset-btn { 
+            background: #ff7675; color: white; padding: 15px 40px; 
+            font-size: 1.1rem; border-radius: 50px; margin: 20px auto; display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🐎 Cá Ngựa Tracker</h1>
+    
+    <div class="grid">
+        <div class="player-card red">
+            <div class="player-name">Red</div>
+            <div class="score-display" id="score1">0</div>
+            <div class="controls">
+                <button onclick="logAction(1, 10, 'Kicked a horse')">⚡ Kicked (+10)</button>
+                <button onclick="logAction(1, -10, 'Was kicked')">💀 Lost horse (-10)</button>
+                <select onchange="logRank(1, this)">
+                    <option value="0">Finish Rank...</option>
+                    <option value="100">1st Place (+100)</option>
+                    <option value="50">2nd Place (+50)</option>
+                    <option value="-50">3rd Place (-50)</option>
+                    <option value="-100">4th Place (-100)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="player-card blue">
+            <div class="player-name">Blue</div>
+            <div class="score-display" id="score2">0</div>
+            <div class="controls">
+                <button onclick="logAction(2, 10, 'Kicked a horse')">⚡ Kicked (+10)</button>
+                <button onclick="logAction(2, -10, 'Was kicked')">💀 Lost horse (-10)</button>
+                <select onchange="logRank(2, this)">
+                    <option value="0">Finish Rank...</option>
+                    <option value="100">1st Place (+100)</option>
+                    <option value="50">2nd Place (+50)</option>
+                    <option value="-50">3rd Place (-50)</option>
+                    <option value="-100">4th Place (-100)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="player-card yellow">
+            <div class="player-name">Yellow</div>
+            <div class="score-display" id="score3">0</div>
+            <div class="controls">
+                <button onclick="logAction(3, 10, 'Kicked a horse')">⚡ Kicked (+10)</button>
+                <button onclick="logAction(3, -10, 'Was kicked')">💀 Lost horse (-10)</button>
+                <select onchange="logRank(3, this)">
+                    <option value="0">Finish Rank...</option>
+                    <option value="100">1st Place (+100)</option>
+                    <option value="50">2nd Place (+50)</option>
+                    <option value="-50">3rd Place (-50)</option>
+                    <option value="-100">4th Place (-100)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="player-card green">
+            <div class="player-name">Green</div>
+            <div class="score-display" id="score4">0</div>
+            <div class="controls">
+                <button onclick="logAction(4, 10, 'Kicked a horse')">⚡ Kicked (+10)</button>
+                <button onclick="logAction(4, -10, 'Was kicked')">💀 Lost horse (-10)</button>
+                <select onchange="logRank(4, this)">
+                    <option value="0">Finish Rank...</option>
+                    <option value="100">1st Place (+100)</option>
+                    <option value="50">2nd Place (+50)</option>
+                    <option value="-50">3rd Place (-50)</option>
+                    <option value="-100">4th Place (-100)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="log-container">
+        <div class="log-header">
+            <span>📜 Game Log</span>
+            <span style="font-size: 0.8rem; font-weight: normal;">(Latest actions on top)</span>
+        </div>
+        <ul id="history">
+            <li>Game started. Ready to race!</li>
+        </ul>
+    </div>
+
+    <button class="reset-btn" onclick="resetGame()">Reset Match</button>
+</div>
+
+<script>
+    let players = {
+        1: { name: 'Red', score: 0, rankPoints: 0 },
+        2: { name: 'Blue', score: 0, rankPoints: 0 },
+        3: { name: 'Yellow', score: 0, rankPoints: 0 },
+        4: { name: 'Green', score: 0, rankPoints: 0 }
+    };
+
+    function updateScoreBoard(id) {
+        const total = players[id].score + players[id].rankPoints;
+        document.getElementById(`score${id}`).innerText = total;
+    }
+
+    function logAction(id, points, label) {
+        players[id].score += points;
+        addLogEntry(players[id].name, points, label);
+        updateScoreBoard(id);
+    }
+
+    function logRank(id, selectElement) {
+        const points = parseInt(selectElement.value);
+        const rankText = selectElement.options[selectElement.selectedIndex].text;
+        
+        players[id].rankPoints = points;
+        addLogEntry(players[id].name, points, `Set rank to ${rankText}`);
+        updateScoreBoard(id);
+    }
+
+    function addLogEntry(name, points, message) {
+        const log = document.getElementById('history');
+        const now = new Date();
+        const timeStr = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+        
+        const li = document.createElement('li');
+        const pointColor = points >= 0 ? '#47d147' : '#ff4d4d';
+        const sign = points >= 0 ? '+' : '';
+        
+        li.innerHTML = `<span class="log-time">[${timeStr}]</span> <strong>${name}</strong>: ${message} (<span style="color:${pointColor}">${sign}${points}</span>)`;
+        log.prepend(li); // Put newest on top
+    }
+
+    function resetGame() {
+        if(confirm("Are you sure you want to reset all scores?")) {
+            location.reload();
+        }
+    }
+</script>
+
+</body>
+</html>
